@@ -5,30 +5,76 @@
 <meta name="description" content="Offline CNC and VMC Fanuc-style G-code learning simulator.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
-<title>CNC and VMC G-code Trainer</title>
+<title>CNC and VMC G-code Trainer V5</title>
 <meta name="claude:search" content="A practice simulator for Fanuc-style G-code. Run a program on a CNC lathe or a VMC mill, watch material being removed, and read what each block does.">
 <style>
-:root{--bg:#e9edf0;--card:#fff;--ink:#17242d;--mut:#55656f;--line:#c5ced4;--acc:#b85c00;color-scheme:light dark}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#141b20;--card:#1f2930;--ink:#e8eef2;--mut:#9fb0ba;--line:#3a4850;--acc:#ffa53d}}
-:root[data-theme=dark]{--bg:#141b20;--card:#1f2930;--ink:#e8eef2;--mut:#9fb0ba;--line:#3a4850;--acc:#ffa53d}
+:root{--bg:#08111c;--card:#101d2b;--card2:#142538;--ink:#e8f0f7;--mut:#91a4b8;--line:#263b50;--acc:#f2a93b;--cyan:#39c6d8;--green:#25b982;--red:#ef5b65;color-scheme:dark}
 :root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,sans-serif}
-main{max-width:1100px;margin:auto;padding:12px}h1{font-size:20px;margin:4px 0 10px}
-button,select{font:inherit;padding:8px 12px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
-button.on{background:var(--acc);border-color:var(--acc);color:var(--card)}
-.row{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.grid{display:grid;gap:12px}
-@media(min-width:800px){.grid{grid-template-columns:320px 1fr}.view{order:2}}
-canvas{width:100%;background:#22303a;border-radius:8px;display:block}
-textarea{width:100%;height:340px;font:14px/1.5 ui-monospace,monospace;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px}
-.dro{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:#000;border-radius:8px;overflow:hidden;margin-top:8px}
-.dro div{background:#0c1410;color:#6dff9a;padding:6px 8px;font:15px ui-monospace,monospace}
-#info{background:var(--card);border-left:4px solid var(--acc);padding:8px 10px;margin-top:8px;min-height:74px}
+body{margin:0;background:radial-gradient(ellipse at 12% 0%,#17324a 0,transparent 38%),linear-gradient(145deg,#07111b,#0b1724 58%,#101d2b);color:var(--ink);font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+main{max-width:1440px;margin:auto;padding:clamp(12px,2.2vw,28px)}
+h1{font-size:clamp(23px,3vw,34px);letter-spacing:-.04em;margin:0 0 5px;font-weight:800;display:flex;align-items:center;gap:12px}
+h1:before{content:'⌁';display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:linear-gradient(145deg,#ffc15b,#ed8a25);color:#17202b;font-size:27px;box-shadow:0 8px 24px #e99b3333}
+main>h1:after{content:'MACHINING LAB  /  FANUC-STYLE TRAINING';font-size:10px;letter-spacing:.16em;color:var(--cyan);font-weight:750;margin-left:auto;align-self:flex-end;padding-bottom:7px}
+button,select{font:inherit;padding:9px 12px;border:1px solid var(--line);border-radius:9px;background:#17283a;color:var(--ink);transition:background .18s,border-color .18s,transform .18s;min-height:39px}
+button{font-weight:650;cursor:pointer;box-shadow:0 2px 5px #0002}button:hover{border-color:#55738f;background:#20364b;transform:translateY(-1px)}button:active{transform:translateY(0)}button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+button.on,button.selected{background:linear-gradient(135deg,#f8bb58,#e9902b);border-color:#f8bb58;color:#18212a}
+button.good{background:#126a55;border-color:#1d9978;color:#eafff7}button.danger{background:#8f2935;border-color:#d34e5c;color:#fff}
+.row{display:flex;gap:7px;flex-wrap:wrap;margin:9px 0}.grid{display:grid;gap:14px;align-items:start}
+@media(min-width:900px){.grid{grid-template-columns:minmax(0,1fr) minmax(390px,.92fr)}.view{order:2}}
+#cv3d{width:100%;height:auto;aspect-ratio:16/9;background:linear-gradient(145deg,#182d3d,#0a1521);border:1px solid #294257;border-radius:13px;display:block}canvas{width:100%;background:linear-gradient(145deg,#152737,#0b1520);border:1px solid #294257;border-radius:13px;display:block;box-shadow:inset 0 1px #ffffff0a}
+textarea{width:100%;height:clamp(300px,43vw,520px);font:13px/1.65 'SFMono-Regular',Consolas,monospace;background:#07121d;color:#d8e9f5;border:1px solid #2b4359;border-radius:12px;padding:14px;tab-size:2;box-shadow:inset 0 3px 12px #0004;resize:vertical}
+.dro{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:#263d50;border:1px solid #263d50;border-radius:10px;overflow:hidden;margin-top:10px}
+.dro div{background:#071a18;color:#68f0ad;padding:9px 10px;font:600 13px ui-monospace,monospace;letter-spacing:.02em}
+#info{background:linear-gradient(110deg,#14283a,#101e2c);border:1px solid #294257;border-left:4px solid var(--acc);color:#dce9f3;padding:12px 14px;margin-top:10px;min-height:82px;border-radius:9px;box-shadow:0 8px 24px #0002}
 p{color:var(--mut)}
+.panel{background:linear-gradient(145deg,#132437f2,#0d1927f5);border:1px solid #2a4055;border-radius:15px;padding:clamp(12px,1.7vw,19px);margin:14px 0 18px;box-shadow:0 14px 38px #0003,inset 0 1px #ffffff08}
+.panel h2{font-size:14px;margin:0 0 13px;letter-spacing:.07em;text-transform:uppercase;color:#f4b64e;display:flex;align-items:center;gap:9px}.panel h2:before{content:'';width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 12px #25b982}
+.panelgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.panelgrid button{min-height:43px;font-size:11px;letter-spacing:.015em;padding:7px 5px;white-space:normal;line-height:1.2}
+.panelrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.panel small{color:var(--mut);font-size:11px;letter-spacing:.04em}.panel select{width:100%;margin:6px 0 9px;background:#0a1724}
+.panelrow>div{min-width:0;padding:10px;border:1px solid #263d51;border-radius:11px;background:#0c1a28a8}
+.panelrow .row{gap:6px}.panelrow .row button{flex:1}
+.controlreadout{display:flex;gap:8px;flex-wrap:wrap;font:11px ui-monospace,monospace;margin-top:12px}.controlreadout span{background:#071722;border:1px solid #253d50;color:#9eb5c7;padding:7px 10px;border-radius:7px}
+input[type=range]{accent-color:var(--acc)}
+#tl,#tm{min-width:145px;font-weight:750}#run,#opstart{background:linear-gradient(135deg,#1b9b70,#137557);border-color:#27b88a;color:white}#hold,#ophold{background:#7a4b16;border-color:#bb812e;color:#fff0d7}#reset,#opreset{background:#78313a;border-color:#b84b58;color:white}
+#spd{min-width:105px}#help{background:#0e1d2b;border:1px solid #263d50;border-radius:10px;padding:11px 13px;color:#a8bac9}
+@media(max-width:760px){main>h1:after{display:none}.panelrow{grid-template-columns:1fr}.panelgrid{grid-template-columns:repeat(3,minmax(0,1fr))}.grid{grid-template-columns:1fr}.view{order:0}}
+@media(max-width:390px){.panelgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.dro div{font-size:11px;padding:7px 5px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style></head><body><main>
-<h1>CNC and VMC G-code Trainer</h1>
+<h1>CNC &amp; VMC TRAINER</h1>
+<p style="margin:0 0 15px;color:var(--mut);font-size:12px;letter-spacing:.04em">Interactive machining practice · Program · Operate · Simulate</p>
+<section class="panel" aria-label="CNC machine operator panel">
+ <h2>Machine operator panel · Fanuc-style training controls</h2>
+ <div class="panelrow">
+  <div><small>Machine power</small><div class="row"><button id="pwr" class="good">POWER ON</button><button id="estop" class="danger">EMERGENCY STOP</button></div><small id="pwrstate">Machine power: ON · E-stop released</small></div>
+  <div><small>Mode selector</small><select id="machmode"><option value="AUTO">AUTO</option><option value="EDIT">EDIT</option><option value="MDI">MDI</option><option value="JOG">JOG</option><option value="HANDLE">HANDLE / MPG</option><option value="ZERO">ZERO RETURN</option></select><small id="modestate">Mode: AUTO</small></div>
+  <div><small>Machine overrides</small><label for="fo">Feed override: <b id="foval">100%</b></label><input id="fo" type="range" min="0" max="150" value="100" style="width:100%"><label for="ro">Rapid override: <b id="roval">100%</b></label><input id="ro" type="range" min="0" max="100" step="25" value="100" style="width:100%"></div>
+ </div>
+ <div class="row" style="align-items:center"><small>Screen soft keys</small><button data-screen="POS">POS</button><button data-screen="PROG">PROG</button><button data-screen="OFFSET">OFFSET</button><button data-screen="SYSTEM">SYSTEM</button><button data-screen="MESSAGE">MESSAGE</button><button data-screen="GRAPH">GRAPH</button></div>
+ <div class="panelrow" style="margin-top:10px">
+  <div><small>Program operation</small><div class="panelgrid">
+   <button id="opstart" class="good">CYCLE START</button><button id="ophold">FEED HOLD</button><button id="opreset">RESET</button>
+   <button id="opsingle">SINGLE BLOCK</button><button id="opskip">BLOCK SKIP: OFF</button><button id="opoptional">OPTIONAL STOP: OFF</button>
+   <button id="opdry">DRY RUN: OFF</button><button id="oplock">MACHINE LOCK: OFF</button>
+  </div></div>
+  <div><small>Spindle and auxiliary</small><div class="panelgrid">
+   <button id="spcw">SPINDLE CW</button><button id="spccw">SPINDLE CCW</button><button id="spstop">SPINDLE STOP</button>
+   <button id="coolon">COOLANT ON</button><button id="cooloff">COOLANT OFF</button><button id="light">WORK LIGHT: OFF</button>
+   <button id="conveyor">CHIP CONVEYOR: OFF</button><button id="air">AIR BLAST: OFF</button>
+  </div></div>
+  <div><small>Axis jog · use JOG mode</small><div class="panelgrid">
+   <button data-jog="X-">X −</button><button data-jog="Y+">Y +</button><button data-jog="X+">X +</button>
+   <button data-jog="Y-">Y −</button><button data-jog="Z+">Z +</button><button data-jog="Z-">Z −</button>
+   <button id="mpgminus">MPG −</button><button id="mpgplus">MPG +</button><select id="jogstep" aria-label="Jog increment"><option value="0.01">0.01 mm</option><option value="0.1" selected>0.1 mm</option><option value="1">1 mm</option><option value="10">10 mm</option></select>
+  </div></div>
+ </div>
+ <div class="controlreadout"><span id="auxstate">Spindle OFF · Coolant OFF · Light OFF · Conveyor OFF</span><span id="lockstate">Machine lock OFF</span></div>
+ <small>Training interface only. Actual control layouts and interlocks vary by machine builder and Fanuc model. Emergency stop here only stops this software simulation.</small>
+</section>
+
 <div class="row"><button id="tl">1. CNC lathe</button><button id="tm">2. VMC mill</button></div>
 <div class="grid">
-<div class="view"><canvas id="cv" width="640" height="360" aria-label="Machine view"></canvas>
+<div class="view"><section class="panel" id="threeDPanel" style="margin-top:0"><h2>3D machine simulation</h2><canvas id="cv3d" width="640" height="360" aria-label="Isometric 3D-style CNC or VMC machine simulation"></canvas><div class="controlreadout"><span id="view3dMode">View: CNC Lathe</span><span>Tool position follows the running G-code</span></div><small>Metallic shaded machining view. Material removal is an educational approximation, not CAD/CAM-grade verification.</small></section><canvas id="cv" width="640" height="360" aria-label="2D machining process view"></canvas>
 <div class="dro" id="dro"></div><div id="info" aria-live="polite"></div></div>
 <div><textarea id="code" spellcheck="false" aria-label="G-code program"></textarea>
 <div class="row"><button id="run">Cycle start</button><button id="step">Single block</button><button id="hold">Feed hold</button><button id="reset">Reset</button>
@@ -97,15 +143,32 @@ M05
 M30`};
 const DESC={G0:'Rapid positioning, no cutting',G1:'Straight cutting at feed',G2:'Clockwise arc',G3:'Counter-clockwise arc',G4:'Dwell',G17:'XY plane',G20:'Inch units',G21:'Millimetre units',G28:'Return to home',G40:'Cutter compensation off',G43:'Tool length offset on',G49:'Length offset off',G54:'Work offset 1',G80:'Cancel cycle',G81:'Drilling cycle',G83:'Peck drilling cycle',G90:'Absolute coordinates',G91:'Incremental coordinates',G96:'Constant surface speed',G97:'Constant RPM',G98:'Return to initial level',G99:'Return to R level',M0:'Program stop',M1:'Optional stop',M3:'Spindle on clockwise',M4:'Spindle on counter-clockwise',M5:'Spindle stop',M6:'Tool change',M8:'Coolant on',M9:'Coolant off',M30:'End of program'};
 let mode='l',S,lines,pc,queue,cur,running,single,last,R,H;
+let machinePowered=true,estopLatched=false,feedOverride=100,rapidOverride=100,machineLock=false,dryRun=false,blockSkip=false,optionalStop=false,workLight=false,conveyor=false,airBlast=false,spindleDirection=3,jogIncrement=.1;
 const off=document.createElement('canvas');off.width=200;off.height=160;const og=off.getContext('2d');
 function reset(){
+ estopLatched=false;machinePowered=true;running=false;workLight=false;conveyor=false;airBlast=false;machineLock=false;dryRun=false;blockSkip=false;optionalStop=false;feedOverride=100;rapidOverride=100;
  S={p:mode=='l'?{x:100,y:0,z:50}:{x:0,y:0,z:100},f:0,s:0,on:0,motion:0,abs:1,css:0,max:3000,perRev:mode=='l',tool:1,next:1,cool:0,ret:98,cyc:null,time:0,len:0};
- R=new Float32Array(406).fill(25);H=new Float32Array(32000);
- lines=$('code').value.split('\n');pc=0;queue=[];cur=null;running=false;
- say('Ready. Press Cycle start, or Single block to learn one line at a time.');draw()}
+ TC=null;OWN=new Uint8Array(32000);ROWN=new Uint8Array(406);R=new Float32Array(406).fill(25);H=new Float32Array(32000);
+ readTools();lines=$('code').value.split('\n');pc=0;queue=[];cur=null;running=false;
+ if($('pwrstate'))$('pwrstate').textContent='Machine power: ON · E-stop released';
+ say('Ready. Press Cycle start, or Single block to learn one line at a time.');draw();if($('pwr')){ $('oplock').textContent='MACHINE LOCK: OFF';$('opdry').textContent='DRY RUN: OFF';$('opskip').textContent='BLOCK SKIP: OFF';$('opoptional').textContent='OPTIONAL STOP: OFF';$('light').textContent='WORK LIGHT: OFF';$('conveyor').textContent='CHIP CONVEYOR: OFF';$('air').textContent='AIR BLAST: OFF';$('fo').value=100;$('ro').value=100;panelState()}}
 function say(t){$('info').innerHTML=t}
 function alarm(m){running=false;queue=[];cur=null;pc=1e9;say('<b>ALARM:</b> '+m+'<br>Fix the program, then press Reset.')}
 const rpm=()=>S.css?Math.min(S.max,1000*S.s/(Math.PI*Math.max(1,Math.abs(S.p.x)))):S.s;
+let TOOLS={},TC=null,OWN=new Uint8Array(32000),ROWN=new Uint8Array(406);
+const TCOL=[0xd5dade,0xc3ccd3,0xd9d5ca,0xb7c2ca,0xcbc5ba,0xdde1e3],colOf=n=>TCOL[(n-1)%6];
+const toolOf=n=>TOOLS[n]||{type:'end',d:10};
+function readTools(){TOOLS={};let note='';
+ for(const line of $('code').value.toUpperCase().split('\n')){
+  const c=(line.match(/\(.*?\)/g)||[]).join(' '),code=line.replace(/\(.*?\)/g,''),t=code.match(/T\s*0*(\d+)/);
+  if(!t){if(c)note=c;else if(code.trim())note='';continue}
+  const x=c||note;note='';
+  const type=/TAP/.test(x)?'tap':/DRILL|REAM|SPOT|CENT|CHAMF/.test(x)?'drill':/FACE/.test(x)?'face':'end';
+  const m=x.match(/(\d+(?:\.\d+)?)\s*MM/)||x.match(/(?:Ø|DIA\.?|\bM)\s*(\d+(?:\.\d+)?)/);
+  if(c||!TOOLS[+t[1]])TOOLS[+t[1]]={type,d:m?Math.min(80,+m[1]):{tap:6,drill:8,face:40,end:10}[type]}}}
+function autoMachine(){const u=$('code').value.toUpperCase().replace(/\(.*?\)/g,'');
+ const m=/M0?6(?!\d)|G43|G5[4-9]|Y\s*-?\d/.test(u)?'m':/G7[01]|G96|T\d{4}|G28\s*U/.test(u)?'l':mode;
+ if(m!==mode){const text=$('code').value;$('code').value=PROG[mode];PROG[m]=text;tab(m)}}
 function move(to,rapid,pts){queue.push({to,rapid,pts,f:S.f})}
 let rough={U:2,R:1};
 function trace(P,Q){
@@ -151,19 +214,19 @@ function block(text){
  const l=mode=='l';
  if(l&&(G.includes(70)||G.includes(71)))return cycle(G.includes(70)?70:71,w);
  for(const c of G){
-  if(![0,1,2,3,17,20,21,28,40,49,54,80,90,97,98,99].includes(c)&&!(l?[50,96]:[43,81,83,91]).includes(c))throw'G'+c+' is not supported on this machine here';
+  if(![0,1,2,3,17,20,21,28,40,49,54,80,90,97,98,99].includes(c)&&!(l?[50,96]:[4,15,41,42,43,55,56,57,58,59,61,64,73,81,82,83,84,85,86,89,91,94,95]).includes(c))throw'G'+c+' is not supported on this machine here';
   if(c==20)throw'This trainer works in millimetres (G21)';
   if(c<4){S.motion=c;S.cyc=null}
   if(c==80){S.cyc=null;S.motion=0}
   if(l){if(c==90){S.motion=90;S.cyc={}}if(c==96)S.css=1;if(c==97)S.css=0;if(c==98)S.perRev=false;if(c==99)S.perRev=true}
-  else{if(c==90)S.abs=1;if(c==91)S.abs=0;if(c==98||c==99)S.ret=c;if(c==81||c==83){S.motion=c;S.cyc={z0:S.p.z}}}
+  else{if(c==90)S.abs=1;if(c==91)S.abs=0;if(c==98||c==99)S.ret=c;if(c==94)S.perRev=false;if(c==95)S.perRev=true;if([73,81,82,83,84,85,86,89].includes(c)){S.motion=c;S.cyc={z0:S.p.z}}}
  }
  if(w.F!=null)S.f=w.F;
  if(w.S!=null){if(G.includes(50))S.max=w.S;else S.s=w.S}
- if(w.T!=null){if(l)S.tool=Math.floor(w.T/100)||w.T;else S.next=w.T}
+ if(w.T!=null){if(l){const n=Math.floor(w.T/100)||w.T;if(n!==S.tool){const now=performance.now();TC={from:S.tool,to:n,start:now,end:now+3000}}S.tool=n}else S.next=w.T}
  for(const c of M){if(c==3||c==4)S.on=c;if(c==5)S.on=0;if(c==8)S.cool=1;if(c==9)S.cool=0;
-  if(c==6){if(S.p.z<99)throw'Send Z home (G28 G91 Z0) before tool change';if(S.next>2)throw'Only T1 and T2 are loaded';S.tool=S.next;S.on=0}
-  if(c==30||c==2)pc=1e9}
+  if(c==6){if(l)throw'M06 is a VMC tool change. Select the VMC tab';if(!(S.next>=1&&S.next<=24))throw'Tool number must be T1 to T24';if(S.p.z<99.9)move({...S.p,z:100},1);queue.push({to:{...S.p,z:100},rapid:1,tool:S.next});S.on=0}
+  if(c==0||(c==1&&optionalStop)){running=false;say('Program stop M'+c+' reached. Press Cycle Start to continue.');}if(c==30||c==2)pc=1e9}
  const a={...S.p},b={...a};
  const abs=(k,inc)=>{if(w[k]!=null)b[k.toLowerCase()]=S.abs?w[k]:a[k.toLowerCase()]+w[k];if(l&&w[inc]!=null)b[k=='X'?'x':'z']+=w[inc]};
  abs('X','U');abs('Y');abs('Z','W');
@@ -176,7 +239,7 @@ function block(text){
    move({...a,x:c.X},1);move({x:c.X,y:0,z:c.Z});move({...a,z:c.Z});move(a,1)}
   else{if(c.Z==null||c.R==null)throw'Drill cycle needs Z and R';
    const at={x:b.x,y:b.y,z:a.z},top={...at,z:c.R};move(at,1);move(top,1);
-   const q=S.motion==83?c.Q:c.R-c.Z;if(!(q>0))throw'G83 needs a positive Q';
+   const q=S.motion==83||S.motion==73?c.Q:c.R-c.Z;if(!(q>0))throw'G83 needs a positive Q';
    for(let d=c.R;d>c.Z;){const n=Math.max(c.Z,d-q);if(d<c.R){move(top,1);move({...at,z:d+.5},1)}move({...at,z:n});d=n}
    move({...at,z:S.ret==99?c.R:c.z0},1)}
  }else if(has){
@@ -191,32 +254,131 @@ function cut(p,rapid){
  if(mode=='l'){const r=Math.max(0,p.x/2);
   for(let i=Math.max(0,Math.ceil((p.z+80)*5));i<=Math.min(405,(p.z+81.2)*5);i++)if(r<R[i]-.05){
    if(rapid)throw'CRASH: rapid move (G00) into the job';
-   if(!S.on)throw'Cutting with spindle stopped';R[i]=r}}
- else{const rad=S.tool==1?5:4;if(p.z>=0)return;
+   if(!S.on&&!dryRun)throw'Cutting with spindle stopped';if(!dryRun){R[i]=r;ROWN[i]=S.tool}}}
+ else{const rad=toolOf(S.tool).d/2;if(p.z>=0)return;
   for(let j=Math.max(0,(p.y-rad)*2|0);j<Math.min(160,(p.y+rad)*2+1);j++)for(let i=Math.max(0,(p.x-rad)*2|0);i<Math.min(200,(p.x+rad)*2+1);i++){
    if(Math.hypot(i/2+.25-p.x,j/2+.25-p.y)>rad)continue;const k=j*200+i;
-   if(-p.z>H[k]+.01){if(rapid)throw'CRASH: rapid move (G00) into the job';if(!S.on)throw'Cutting with spindle stopped';H[k]=-p.z}}}}
+   if(-p.z>H[k]+.01){if(rapid)throw'CRASH: rapid move (G00) into the job';if(!S.on&&!dryRun)throw'Cutting with spindle stopped';if(!dryRun){H[k]=-p.z;OWN[k]=S.tool}}}}}
 function advance(dt){
+ if(TC&&performance.now()<TC.end)return;
  let budget=dt*+$('spd').value;
  while(budget>0&&running){
   if(!cur){
-   if(queue.length){const q=queue.shift();cur={...q,pts:q.pts||[q.to],i:0}}
+   if(queue.length){const q=queue.shift();if(q.tool){const now=performance.now();TC={from:S.tool,to:q.tool,start:now,end:now+3000};S.tool=q.tool;say(`<b>Tool change: T${TC.from} → T${TC.to}</b>`);return}cur={...q,pts:q.pts||[q.to],i:0}}
    else{
     if(single&&single.done){running=false;break}
     if(pc>=lines.length){running=false;say($('info').innerHTML+`<br><b>Program end.</b> Cycle time about ${Math.round(S.time)} s`);break}
-    const n=pc++,t=lines[n];if(!t.trim())continue;
+    const n=pc++,t=lines[n];if(!t.trim())continue;if(blockSkip&&/^\s*\//.test(t))continue;
     say(`<b>Line ${n+1}: ${t.replace(/</g,'&lt;')}</b><br>`+block(t));
     if(single)single.done=1;
-    const ta=$('code'),at=lines.slice(0,n).join('\n').length+(n?1:0);ta.setSelectionRange(at,at+t.length);
+    const ta=$('code'),at=lines.slice(0,n).join('\n').length+(n?1:0);ta.setSelectionRange(at,at+t.length);if(TC&&performance.now()<TC.end)return;
     budget-=.15;continue}}
   const to=cur.pts[cur.i],p=S.p,l=mode=='l';
   const d=Math.hypot((to.x-p.x)/(l?2:1),to.y-p.y,to.z-p.z);
-  const rate=(cur.rapid?10000:S.perRev?cur.f*rpm():cur.f)/60;
+  const rate=(cur.rapid?10000*rapidOverride/100:(S.perRev?cur.f*rpm():cur.f)*feedOverride/100*(dryRun?2:1))/60;
   if(!rate)throw'Feed is zero. Start the spindle (M03 with S) for mm/rev feed';
   const step=Math.min(d,.4,rate*budget),k=d?step/d:1;
   S.p={x:p.x+(to.x-p.x)*k,y:p.y+(to.y-p.y)*k,z:p.z+(to.z-p.z)*k};
   cut(S.p,cur.rapid);budget-=step/rate;S.time+=step/rate;
   if(d-step<1e-6){S.p={...to};if(++cur.i>=cur.pts.length)cur=null}}}
+
+function draw3D(){
+ const c=$('cv3d'); if(!c)return;
+ const ctx=c.getContext('2d'),W=c.width,Hc=c.height,l=mode==='l',p=S.p;
+ ctx.clearRect(0,0,W,Hc);
+ const bg=ctx.createLinearGradient(0,0,0,Hc);bg.addColorStop(0,'#142638');bg.addColorStop(1,'#070f18');ctx.fillStyle=bg;ctx.fillRect(0,0,W,Hc);
+ // studio backdrop, subtle floor and soft machine shadow
+ const glow=ctx.createRadialGradient(320,175,20,320,175,330);glow.addColorStop(0,'rgba(95,145,175,.16)');glow.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=glow;ctx.fillRect(0,0,W,Hc);
+ ctx.strokeStyle='rgba(128,157,179,.09)';ctx.lineWidth=1;
+ for(let i=0;i<12;i++){ctx.beginPath();ctx.moveTo(20,270+i*8);ctx.lineTo(620,270+i*8);ctx.stroke()}
+ const poly=(pts,fill,stroke='rgba(220,235,245,.28)',lw=1)=>{ctx.beginPath();pts.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));ctx.closePath();ctx.fillStyle=fill;ctx.fill();ctx.strokeStyle=stroke;ctx.lineWidth=lw;ctx.stroke()};
+ const metal=(x,y,w,h)=>{const g=ctx.createLinearGradient(x,y,x+w,y);g.addColorStop(0,'#334b5d');g.addColorStop(.22,'#aabac4');g.addColorStop(.48,'#536b7b');g.addColorStop(.76,'#c0ccd2');g.addColorStop(1,'#344c5e');return g};
+ const label=(t,x,y,color='#d3e0e8',size=11)=>{ctx.fillStyle=color;ctx.font=`${size}px ui-monospace,monospace`;ctx.fillText(t,x,y)};
+ if(l){
+  // Lathe bed, rails and enclosure base
+  poly([[38,258],[562,258],[610,284],[86,284]],'#243847');
+  poly([[50,250],[555,250],[585,263],[80,263]],metal(50,250,535,13));
+  for(let k=0;k<2;k++){ctx.strokeStyle='#d2dce2';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(85,251+k*7);ctx.lineTo(540,251+k*7);ctx.stroke()}
+  // Headstock casting and spindle housing
+  poly([[62,150],[173,150],[201,174],[201,248],[75,248],[62,236]],metal(62,150,140,98));
+  poly([[62,150],[92,128],[202,128],[173,150]],'#6f8492');
+  poly([[173,150],[202,128],[202,224],[173,248]],'#263b4a');
+  // Chuck body, face and jaws
+  ctx.save();ctx.shadowColor='rgba(0,0,0,.5)';ctx.shadowBlur=14;
+  const chuck=ctx.createLinearGradient(150,0,224,0);chuck.addColorStop(0,'#263744');chuck.addColorStop(.5,'#b8c5cc');chuck.addColorStop(1,'#354b59');
+  ctx.fillStyle=chuck;ctx.beginPath();ctx.ellipse(195,190,28,43,0,0,Math.PI*2);ctx.fill();ctx.restore();
+  ctx.strokeStyle='#d7e1e6';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(195,190,28,43,0,0,Math.PI*2);ctx.stroke();
+  for(let a=0;a<3;a++){let t=a*2*Math.PI/3;ctx.save();ctx.translate(195,190);ctx.rotate(t);poly([[-5,-5],[5,-5],[5,-36],[-5,-36]],metal(-5,-36,10,31),'#263c4a');ctx.restore()}
+  // Workpiece: render a true varying-radius profile from the simulator R[].
+  const left=220,right=530,cy=184,scale=1.48;
+  const radiusAt=i=>Math.max(1,Math.min(34,(R&&R[i]!==undefined?R[i]:25)));
+  const top=[],bottom=[];
+  for(let i=0;i<405;i++){const x=left+i*(right-left)/404,ry=radiusAt(i)*scale;top.push([x,cy-ry]);bottom.push([x,cy+ry])}
+  const body=ctx.createLinearGradient(0,cy-52,0,cy+52);body.addColorStop(0,'#d7e1e6');body.addColorStop(.18,'#8297a4');body.addColorStop(.48,'#405968');body.addColorStop(.78,'#9aabb5');body.addColorStop(1,'#344b59');
+  ctx.save();ctx.shadowColor='rgba(0,0,0,.45)';ctx.shadowBlur=12;poly([...top,...bottom.reverse()],body,'#d5e0e6',1.1);ctx.restore();
+  // Fine turned surface highlights and profile boundary
+  ctx.strokeStyle='rgba(238,246,250,.5)';ctx.lineWidth=1;ctx.beginPath();top.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));ctx.stroke();
+  ctx.strokeStyle='rgba(16,30,40,.5)';ctx.beginPath();bottom.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));ctx.stroke();
+  // End face
+  const endR=radiusAt(404)*scale;const face=ctx.createLinearGradient(525,cy-endR,545,cy+endR);face.addColorStop(0,'#dbe4e9');face.addColorStop(.5,'#718794');face.addColorStop(1,'#293e4b');
+  ctx.fillStyle=face;ctx.beginPath();ctx.ellipse(right,cy,11,endR,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#d9e3e8';ctx.stroke();
+  // Carriage and tool holder
+  poly([[345,250],[445,250],[465,232],[365,232]],'#3b5262');
+  let tx=Math.max(230,Math.min(525,490+p.z*3.25));poly([[tx-18,cy+Math.max(-48,Math.min(48,(25-p.x/2)*1.45))-65],[tx+36,cy+Math.max(-48,Math.min(48,(25-p.x/2)*1.45))-65],[tx+36,cy+Math.max(-48,Math.min(48,(25-p.x/2)*1.45))-8],[tx-18,cy+Math.max(-48,Math.min(48,(25-p.x/2)*1.45))-8]],metal(tx-18,100,54,60));
+  const ty=cy+Math.max(-48,Math.min(48,(25-p.x/2)*1.45));
+  poly([[tx-18,ty-8],[tx+18,ty-8],[tx+7,ty+5],[tx-8,ty+5]],'#d2dce1','#f2a93b',1.5);
+  // spindle centerline and coordinate annotations
+  ctx.setLineDash([5,5]);ctx.strokeStyle='rgba(242,169,59,.7)';ctx.beginPath();ctx.moveTo(210,cy);ctx.lineTo(540,cy);ctx.stroke();ctx.setLineDash([]);
+  label('CNC LATHE  /  LIVE TURNING',22,26,'#f2b65a',12);label('CHUCK',112,112);label('LIVE WORKPIECE PROFILE',305,118);label('TOOL T'+S.tool,tx-24,ty-78,'#f2b65a');
+  label('Z  →',530,316,'#7fe0bd');label('X  ↑',25,316,'#7fe0bd');
+ }else{
+  // VMC machine table and T-slot bed
+  poly([[54,248],[402,248],[598,151],[250,151]],'#263c4c');
+  poly([[54,248],[402,248],[402,270],[54,270]],metal(54,248,348,22));
+  poly([[402,248],[598,151],[598,173],[402,270]],'#263e4d');
+  for(let k=0;k<6;k++){const a=198+k*9;ctx.strokeStyle='rgba(208,221,229,.45)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(92,a+50);ctx.lineTo(442,a-47);ctx.stroke();ctx.strokeStyle='rgba(12,25,35,.8)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(92,a+53);ctx.lineTo(442,a-44);ctx.stroke()}
+  // Workpiece block is drawn cell-by-cell from H[]; each cell top is lowered by its cut depth.
+  const P=(x,y,z)=>[190+(x-y)*2.45,166+(x+y)*1.03-z*2.15];
+  const nx=25,ny=20,dx=100/nx,dy=80/ny;
+  const cell=(i,j)=>{const k=Math.min(159,Math.max(0,Math.floor(j*160/ny)))*200+Math.min(199,Math.max(0,Math.floor(i*200/nx)));return H&&H[k]||0};
+  // Stock side faces, shaded steel
+  const p00=P(0,0,0),p10=P(100,0,0),p11=P(100,80,0),p01=P(0,80,0);
+  const b00=P(0,0,-20),b10=P(100,0,-20),b11=P(100,80,-20),b01=P(0,80,-20);
+  poly([p01,p11,b11,b01],'#526b7b','#aabac4',1);
+  poly([p10,p11,b11,b10],'#354d5d','#8da2af',1);
+  // top surface metallic grid and cut-depth faces
+  for(let j=ny-1;j>=0;j--)for(let i=0;i<nx;i++){
+   const d=cell(i,j),z=-Math.min(18,d),q0=P(i*dx,j*dy,z),q1=P((i+1)*dx,j*dy,z),q2=P((i+1)*dx,(j+1)*dy,z),q3=P(i*dx,(j+1)*dy,z);
+   const shade=Math.max(0,Math.min(1,d/15));
+   const r=Math.round(166-65*shade),g=Math.round(184-70*shade),b=Math.round(194-72*shade);
+   const fill=`rgb(${r},${g},${b})`;
+   poly([q0,q1,q2,q3],fill,'rgba(29,48,61,.42)',.65);
+   // visible inner pocket wall on boundaries between cut and uncut cells
+   if(d>.05){
+    const ddx=cell(Math.min(nx-1,i+1),j),ddy=cell(i,Math.min(ny-1,j+1));
+    if(ddx<d-.05)poly([q1,q2,P((i+1)*dx,(j+1)*dy,0),P((i+1)*dx,j*dy,0)],'#657f90','rgba(218,230,237,.3)',.45);
+    if(ddy<d-.05)poly([q3,q2,P((i+1)*dx,(j+1)*dy,0),P(i*dx,(j+1)*dy,0)],'#718a99','rgba(218,230,237,.3)',.45);
+   }
+  }
+  // Workpiece perimeter bevels
+  ctx.strokeStyle='rgba(232,241,246,.65)';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(...p00);ctx.lineTo(...p10);ctx.lineTo(...p11);ctx.lineTo(...p01);ctx.closePath();ctx.stroke();
+  // Spindle head and tool holder aligned to live XYZ
+  const x=Math.max(0,Math.min(100,p.x)),y=Math.max(0,Math.min(80,p.y)),z=Math.max(-5,Math.min(58,p.z)),tool=P(x,y,z);
+  ctx.save();ctx.shadowColor='rgba(0,0,0,.45)';ctx.shadowBlur=12;
+  poly([[tool[0]-30,tool[1]-144],[tool[0]+30,tool[1]-144],[tool[0]+30,tool[1]-94],[tool[0]-30,tool[1]-94]],metal(tool[0]-30,tool[1]-144,60,50),'#d3dfe5');
+  poly([[tool[0]-18,tool[1]-94],[tool[0]+18,tool[1]-94],[tool[0]+18,tool[1]-35],[tool[0]-18,tool[1]-35]],metal(tool[0]-18,tool[1]-94,36,59));
+  ctx.restore();
+  // Tool shank and end mill, with flutes
+  poly([[tool[0]-9,tool[1]-35],[tool[0]+9,tool[1]-35],[tool[0]+7,tool[1]+4],[tool[0]-7,tool[1]+4]],'#b8c7cf','#edf4f7',1);
+  ctx.strokeStyle='#465d6b';ctx.lineWidth=1.4;for(let k=-1;k<=1;k++){ctx.beginPath();ctx.moveTo(tool[0]+k*4,tool[1]-28);ctx.lineTo(tool[0]+k*4+3,tool[1]+2);ctx.stroke()}
+  label('VMC  /  LIVE MILLING',22,26,'#f2b65a',12);label('STOCK  100 × 80 × 20 mm',390,98);label('TOOL T'+S.tool,tool[0]+35,tool[1]-112,'#f2b65a');
+  label('X  →',535,315,'#7fe0bd');label('Y  ↗',24,315,'#7fe0bd');label('Z  ↑',24,335,'#7fe0bd');
+ }
+ // Compact instrument-style coordinate display
+ ctx.fillStyle='rgba(3,11,17,.86)';ctx.fillRect(430,8,200,34);ctx.strokeStyle='rgba(120,157,178,.35)';ctx.strokeRect(430,8,200,34);
+ label(`X ${p.x.toFixed(2)}   ${l?'Z '+p.z.toFixed(2):'Y '+p.y.toFixed(2)}`,440,29,'#8de5c2',11);
+ $('view3dMode').textContent='View: '+(l?'CNC Lathe · machined profile':'VMC Mill · machined surface');
+}
 function draw(){
  const l=mode=='l',p=S.p;g.clearRect(0,0,cv.width,cv.height);g.lineWidth=1;
  if(l){const X=z=>(z+100)*4+10,Y=r=>240-r*4;
@@ -227,13 +389,13 @@ function draw(){
   g.fillStyle='#fff';g.fillText('Z0',X(0)+3,32);g.fillText('Chuck',12,Y(34)-6)}
  else{const im=og.createImageData(200,160);
   for(let j=0;j<160;j++)for(let i=0;i<200;i++){const d=H[j*200+i],o=((159-j)*200+i)*4,v=d?Math.max(50,150-d*8):190;
-   im.data.set([v,d?v+25:200,d?v+50:208,255],o)}
+   const c=colOf(OWN[j*200+i]||1),m=Math.max(.4,1-d*.04);im.data.set(d?[(c>>16&255)*m,(c>>8&255)*m,(c&255)*m,255]:[96,104,116,255],o)}
   og.putImageData(im,0,0);g.imageSmoothingEnabled=false;g.drawImage(off,70,20,500,400);
-  const x=70+p.x*5,y=420-p.y*5,r=(S.tool==1?5:4)*5;
+  const x=70+p.x*5,y=420-p.y*5,r=toolOf(S.tool).d*2.5;
   g.strokeStyle='#ffa53d';g.lineWidth=3;g.beginPath();g.arc(x,y,r,0,7);g.moveTo(x-6,y);g.lineTo(x+6,y);g.moveTo(x,y-6);g.lineTo(x,y+6);g.stroke();
   g.fillStyle='#fff';g.fillText('X0 Y0',40,434);g.fillText('Top view, darker means deeper',250,434)}
  const d=[['X',p.x.toFixed(3)],l?['Z',p.z.toFixed(3)]:['Y',p.y.toFixed(3)],l?['RPM',Math.round(S.on?rpm():0)]:['Z',p.z.toFixed(3)],['F',S.f],['T',S.tool],l?['COOL',S.cool?'ON':'OFF']:['RPM',S.on?S.s:0]];
- $('dro').innerHTML=d.map(a=>`<div>${a[0]} ${a[1]}</div>`).join('')}
+ $('dro').innerHTML=d.map(a=>`<div>${a[0]} ${a[1]}</div>`).join('');draw3D();if(typeof panelState==='function')panelState()}
 function frame(t){
  const dt=Math.min(.05,(t-last)/1000||0);last=t;
  if(running){try{advance(dt)}catch(e){alarm(e)}draw()}
@@ -242,11 +404,342 @@ function start(one){if(pc>=lines.length&&!queue.length&&!cur)reset();if(!pc)line
 function tab(m){PROG[mode]=$('code').value||PROG[mode];mode=m;$('code').value=PROG[m];
  cv.height=m=='l'?360:440;$('tl').className=m=='l'?'on':'';$('tm').className=m=='m'?'on':'';
  $('help').textContent=m=='l'?'Lathe: bar 50 mm dia, 80 mm long plus 1 mm facing stock. X is diameter, Z0 is the finished face. Codes: G00 G01 G02 G03 G21 G28 G50 G90 G96 G97 G98 G99, M00-M09, M30, T, and G70 G71.':'VMC: plate 100 × 80 × 20 mm, G54 zero at the lower-left top corner, home at X0 Y0 Z100. T1 is a 10 mm end mill, T2 an 8 mm drill. Codes: G00-G03 G17 G21 G28 G43 G49 G54 G80 G81 G83 G90 G91 G98 G99, M03-M09, M30.';
- reset()}
+ reset();if(typeof panelState==='function')panelState()}
 $('run').onclick=()=>start(false);$('step').onclick=()=>start(true);
 $('hold').onclick=()=>running=false;$('reset').onclick=reset;
-$('code').oninput=()=>{reset()};
+$('code').oninput=()=>{autoMachine();reset()};
 $('tl').onclick=()=>tab('l');$('tm').onclick=()=>tab('m');
+// Operator-panel controls. These affect this educational simulator only.
+function panelMessage(t){say(t)}
+function panelState(){
+ $('pwrstate').textContent='Machine power: '+(machinePowered?'ON':'OFF')+' · '+(estopLatched?'E-stop ACTIVE':'E-stop released');
+ $('pwr').textContent=machinePowered?'POWER OFF':'POWER ON';
+ $('modestate').textContent='Mode: '+$('machmode').value;
+ $('foval').textContent=feedOverride+'%';$('roval').textContent=rapidOverride+'%';
+ $('auxstate').textContent='Spindle '+(S&&S.on?'ON':'OFF')+' · Coolant '+(S&&S.cool?'ON':'OFF')+' · Light '+(workLight?'ON':'OFF')+' · Conveyor '+(conveyor?'ON':'OFF')+' · Air '+(airBlast?'ON':'OFF');
+ $('lockstate').textContent='Machine lock '+(machineLock?'ON':'OFF');
+}
+function canOperate(){if(estopLatched||!machinePowered){panelMessage('Control inhibited: release E-stop and switch machine power ON.');return false}if(machineLock){panelMessage('Machine Lock is ON. Turn Machine Lock OFF before motion.');return false}return true}
+$('pwr').addEventListener('click',()=>{if(estopLatched){panelMessage('Cannot power on while Emergency Stop is active. Release/reset E-stop first.');return}machinePowered=!machinePowered;if(!machinePowered){running=false;S.on=0;S.cool=0}panelState();panelMessage('Machine power '+(machinePowered?'ON':'OFF')+'.')});
+$('estop').addEventListener('click',()=>{estopLatched=true;running=false;if(S){S.on=0;S.cool=0}statusText='';$('pwrstate').textContent='Machine power: '+(machinePowered?'ON':'OFF')+' · E-stop ACTIVE';panelState();panelMessage('EMERGENCY STOP ACTIVE: simulation motion halted and spindle/coolant switched OFF. Press RESET to clear the training E-stop. This does not control real machinery.');});
+$('machmode').addEventListener('change',()=>{panelState();panelMessage('Mode changed to '+$('machmode').value+'. Jog buttons are enabled only in JOG or HANDLE mode.');});
+$('fo').addEventListener('input',e=>{feedOverride=+e.target.value;panelState()});$('ro').addEventListener('input',e=>{rapidOverride=+e.target.value;panelState()});
+$('opstart').addEventListener('click',()=>{if(!canOperate())return;if($('machmode').value!=='AUTO'&&$('machmode').value!=='MDI'){panelMessage('Select AUTO or MDI mode to start the program.');return}start(false);panelMessage('Cycle start: program running.');});
+$('ophold').addEventListener('click',()=>{running=false;panelMessage('Feed hold: program motion paused. Press Cycle Start to resume.');});
+$('opreset').addEventListener('click',()=>{reset();panelState();panelMessage('Reset complete. E-stop cleared for simulator practice. Check program and machine state before restarting.');});
+$('opsingle').addEventListener('click',()=>{if(!canOperate())return;if($('machmode').value!=='AUTO'&&$('machmode').value!=='MDI'){panelMessage('Select AUTO or MDI mode for Single Block.');return}start(true);});
+$('opskip').addEventListener('click',()=>{blockSkip=!blockSkip;$('opskip').textContent='BLOCK SKIP: '+(blockSkip?'ON':'OFF');panelMessage('Block Skip '+(blockSkip?'enabled':'disabled')+'. Slash-prefixed blocks are skipped when enabled.');});
+$('opoptional').addEventListener('click',()=>{optionalStop=!optionalStop;$('opoptional').textContent='OPTIONAL STOP: '+(optionalStop?'ON':'OFF');panelMessage('Optional Stop '+(optionalStop?'enabled':'disabled')+'.');});
+$('opdry').addEventListener('click',()=>{dryRun=!dryRun;$('opdry').textContent='DRY RUN: '+(dryRun?'ON':'OFF');panelMessage('Dry Run '+(dryRun?'enabled: cutting feed uses the simulator dry-run multiplier.':'disabled')+'.');});
+$('oplock').addEventListener('click',()=>{machineLock=!machineLock;$('oplock').textContent='MACHINE LOCK: '+(machineLock?'ON':'OFF');panelState();panelMessage('Machine Lock '+(machineLock?'ON: axis motion suppressed.':'OFF')+'.');});
+function spindle(dir){if(!canOperate())return;if($('machmode').value==='EDIT'){panelMessage('Spindle control unavailable in EDIT mode.');return}if(!S.s)S.s=1000;S.on=dir;spindleDirection=dir;panelState();panelMessage(dir===3?'Spindle commanded clockwise (M03).':dir===4?'Spindle commanded counter-clockwise (M04).':'Spindle stopped (M05).');draw()}
+$('spcw').addEventListener('click',()=>spindle(3));$('spccw').addEventListener('click',()=>spindle(4));$('spstop').addEventListener('click',()=>spindle(0));
+$('coolon').addEventListener('click',()=>{if(!canOperate())return;S.cool=1;panelState();panelMessage('Coolant ON (M08).')});$('cooloff').addEventListener('click',()=>{S.cool=0;panelState();panelMessage('Coolant OFF (M09).')});
+$('light').addEventListener('click',()=>{workLight=!workLight;$('light').textContent='WORK LIGHT: '+(workLight?'ON':'OFF');panelState()});$('conveyor').addEventListener('click',()=>{conveyor=!conveyor;$('conveyor').textContent='CHIP CONVEYOR: '+(conveyor?'ON':'OFF');panelState()});$('air').addEventListener('click',()=>{airBlast=!airBlast;$('air').textContent='AIR BLAST: '+(airBlast?'ON':'OFF');panelState()});
+$('jogstep').addEventListener('change',e=>jogIncrement=+e.target.value);
+function jog(axis,sign,mult=1){if(!canOperate())return;if(!['JOG','HANDLE','ZERO'].includes($('machmode').value)){panelMessage('Select JOG or HANDLE mode before using axis jog.');return}if(machineLock){panelMessage('Machine Lock is ON. Jogging is disabled.');return}if(running){panelMessage('Use Feed Hold before manual jogging.');return}const d=jogIncrement*mult*sign;S.p[axis]+=d;if(mode==='l'&&axis==='x')S.p.x=Math.max(0,Math.min(100,S.p.x));else if(mode==='m'&&axis!=='z')S.p[axis]=Math.max(0,Math.min(axis==='x'?100:80,S.p[axis]));else S.p[axis]=Math.max(mode==='l'&&axis==='z'?-80:0,Math.min(mode==='l'&&axis==='z'?5:100,S.p[axis]));draw();panelMessage('Manual '+axis.toUpperCase()+' axis jog: '+(d>0?'+':'')+d.toFixed(3)+' mm.');}
+rootButtons=[...document.querySelectorAll('[data-jog]')];rootButtons.forEach(b=>b.addEventListener('click',()=>{const a=b.dataset.jog; jog(a[0].toLowerCase(),a[1]==='+'?1:-1)}));
+$('mpgminus').addEventListener('click',()=>jog('x',-1));$('mpgplus').addEventListener('click',()=>jog('x',1));
+// Make standard simulator controls obey power and E-stop interlocks.
+const oldRun=$('run').onclick,oldStep=$('step').onclick;
+$('run').onclick=()=>{if(!canOperate())return;if($('machmode').value!=='AUTO'&&$('machmode').value!=='MDI'){panelMessage('Select AUTO or MDI mode to run a program.');return}oldRun()};
+$('step').onclick=()=>{if(!canOperate())return;oldStep()};
+const oldHold=$('hold').onclick;$('hold').onclick=()=>{oldHold();panelMessage('Feed hold active.')};
+const oldReset=$('reset').onclick;$('reset').onclick=()=>{oldReset();panelState()};
+panelState();
+document.querySelectorAll('[data-screen]').forEach(b=>b.addEventListener('click',()=>{
+ const key=b.dataset.screen;
+ document.querySelectorAll('[data-screen]').forEach(x=>x.classList.toggle('selected',x===b));
+ if(key==='POS')panelMessage('POSITION screen · X '+S.p.x.toFixed(3)+' · Y '+S.p.y.toFixed(3)+' · Z '+S.p.z.toFixed(3)+' mm.');
+ else if(key==='PROG')panelMessage('PROGRAM screen · '+lines.length+' lines loaded · execution block '+pc+'. Edit the G-code in the program editor.');
+ else if(key==='OFFSET')panelMessage('OFFSET screen · Practice model uses simplified work zero and tool data. Real G54 and H/D offsets are not fully modelled.');
+ else if(key==='SYSTEM')panelMessage('SYSTEM screen · Training simulator status · simplified Fanuc-style controller.');
+ else if(key==='MESSAGE')panelMessage('MESSAGE screen · No active alarm. Simulator messages appear here.');
+ else if(key==='GRAPH')panelMessage('GRAPH screen · Toolpath is shown in the machine view.');
+}));
 $('code').value=PROG.l;tab('l');requestAnimationFrame(frame);
-</script><script>if("serviceWorker" in navigator && location.protocol !== "file:"){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(err=>console.warn("Offline setup unavailable",err)));}</script>
+</script><style>
+#fx{background:linear-gradient(#b9bcb8,#9a9e9b);border:1px solid #6f7370;border-radius:10px;padding:8px;margin:0 0 14px;color:#111;font-family:Arial,Helvetica,sans-serif}
+#scr{background:#05070d;border:7px solid #26282a;border-radius:6px;color:#eef2f2;font:13px/1.45 ui-monospace,Menlo,monospace;position:relative}
+#scrTop{display:flex;justify-content:space-between;background:#1f3f8f;padding:2px 6px}
+#scrBody{height:232px;overflow:hidden;padding:4px 6px;white-space:pre}
+#scrBody .cur{background:#f5d742;color:#000}
+#scrKey,#scrStat{padding:0 6px;white-space:pre;overflow:hidden}#scrStat{color:#7fe3ee}
+#scrSoft{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;margin-top:3px;text-align:center;font-size:11px}
+#scrSoft span{background:#c9cdd0;color:#111;min-height:18px;white-space:nowrap;overflow:hidden}
+#paste{position:absolute;left:0;right:0;top:22px;height:232px;width:100%;margin:0;background:#05070d;color:#eef2f2;border:2px solid #f5d742;border-radius:0;font:16px/1.4 ui-monospace,Menlo,monospace;padding:6px;resize:none}
+#fx button,#fx select{background:linear-gradient(#f4f4ef,#d9dad4);color:#111;border:1px solid #55585a;border-bottom-width:3px;border-radius:4px;padding:2px 1px;min-height:40px;min-width:0;font:bold 13px Arial,sans-serif;margin:0;box-shadow:none}
+#fx button:active{transform:translateY(2px)}
+#softk{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:6px 0 10px}#softk button{min-height:30px}
+#adk,#fnk{display:grid;gap:5px;margin-bottom:8px}#adk{grid-template-columns:repeat(6,1fr)}#fnk{grid-template-columns:repeat(3,1fr)}
+#adk button{position:relative;font-size:19px;min-height:48px}#adk sub{position:absolute;right:4px;bottom:3px;font-size:10px;color:#555}
+#fx #fnk .fn{background:linear-gradient(#5b6066,#3c4045);color:#fff}#fx #fnk .fn.sel{background:#f5d742;color:#000}#fx #fnk .rs{background:#b3261e;color:#fff}
+#modk{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}#fx #modk .sel{background:#2f7d4f;color:#fff}
+</style>
+<div id="fx" aria-label="Fanuc-style CNC screen and MDI keypad">
+ <div id="scr"><div id="scrTop"><span id="scrTitle"></span><span id="scrNum"></span></div><div id="scrBody"></div><textarea id="paste" hidden spellcheck="false" autocapitalize="characters" autocorrect="off" placeholder="PASTE PROGRAM HERE, THEN PRESS THE KEY UNDER EXEC" aria-label="Paste program here"></textarea><div id="scrKey"></div><div id="scrStat"></div><div id="scrSoft"></div></div>
+ <div id="softk"></div><div id="adk"></div><div id="fnk"></div><div id="modk"></div>
+ <input id="ncFile" type="file" hidden>
+</div>
+<script>
+(()=>{
+const fx=$('fx'),panel=$('machmode').closest('section'),col=$('code').parentElement;
+col.prepend(fx);fx.after(panel);
+$('code').hidden=true;$('run').parentElement.style.display='none';
+const softRow=panel.querySelector('[data-screen]');if(softRow)softRow.parentElement.style.display='none';
+const mode=()=>$('machmode').value,esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+let page='PROG',menu='main',view='ABS',buf='',shift=false,cursor=0,msg='',rel={x:0,y:0,z:0},mdi=[],ranMdi=false,dirAt=0;
+const src=()=>mode()=='MDI'?mdi:$('code').value.split('\n');
+// ---- program directory ----
+const KEY='cncVmcTrainerProgramsV1',SAMPLES={'O0001':PROG.l,'O0002':PROG.m,
+'O1001':'O1001 (LATHE FACING AND TURNING)\nG21 G18 G40 G99\nG50 S2500\nT0101\nG97 S900 M03\nG00 X42 Z2\nM08\nG01 Z0 F0.20\nG01 X0 F0.12\nG00 X42 Z2\nG01 X30 F0.20\nG01 Z-35\nG00 X50 Z5\nM09\nM05\nM30',
+'O1004':"O1004 (VMC 4 TOOL CHANGE PRACTICE)\nG21 G90 G17 G40 G49 G80\nG28 G91 Z0\nT1 M06 (40 MM FACE MILL)\nG90 G54 S1200 M03\nG00 X-25 Y20\nG43 Z50 H01 M08\nZ5\nG01 Z-1 F100\nX125 F400\nY60\nX-25\nG00 Z50\nM09\nM05\nG28 G91 Z0\nT2 M06 (10 MM END MILL)\nG90 S2500 M03\nG00 X20 Y20\nG43 Z50 H02 M08\nZ5\nG01 Z-4 F100\nX80 F300\nY60\nX20\nY20\nG00 Z50\nM09\nM05\nG28 G91 Z0\nT3 M06 (5 MM DRILL)\nG90 S1800 M03\nG00 X10 Y10\nG43 Z50 H03 M08\nG99 G81 Z-12 R2 F120\nX90\nY70\nX10\nG80\nG00 Z50\nM09\nM05\nG28 G91 Z0\nT4 M06 (6 MM TAP)\nG90 S300 M03\nG00 X10 Y10\nG43 Z50 H04 M08\nG99 G84 Z-10 R3 F300\nX90\nY70\nX10\nG80\nG00 Z50\nM09\nM05\nG28 G91 Z0\nM30"};
+let mem={};
+function dir(){let saved={};try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}return{...SAMPLES,...saved,...mem}}
+const oNum=t=>{const m=t.match(/^\s*%?\s*O\s*(\d{1,4})/i);return m?'O'+m[1].padStart(4,'0'):null};
+function store(name,text){mem[name]=text;try{const s=JSON.parse(localStorage.getItem(KEY)||'{}');s[name]=text;localStorage.setItem(KEY,JSON.stringify(s))}catch(e){msg='KEPT UNTIL PAGE IS CLOSED'}}
+function open_(text){$('code').value=text;autoMachine();reset();cursor=0;page='PROG';menu='main'}
+function search(name){const d=dir();if(!d[name]){msg=name+' NOT FOUND';return}open_(d[name]);buf='';msg=name+' SELECTED'}
+// ---- read / punch ----
+function read(raw){
+ let t=String(raw||'').replace(/[\uFEFF\uFFFC\u200B-\u200D\u2060]/g,'').replace(/\u00A0/g,' ').replace(/\r\n?|[\u2028\u2029]/g,'\n').replace(/^\s+|\s+$/g,'').replace(/^%\s*\n?|\n?%$/g,'');
+ if(!t.includes('\n'))t=t.replace(/\s*;\s*/g,'\n').trim();
+ if(!t){msg='NO DATA. NOTHING TO READ';return false}
+ if(/^\{\\rtf/.test(t)||t.includes('\0')||t.length>200000){msg='NOT A PLAIN TEXT PROGRAM';return false}
+ if(!/(^|[^A-Z])[GMTXZ]\s*-?\d/i.test(t.replace(/\(.*?\)/g,''))){msg='NO G-CODE FOUND IN THIS DATA';return false}
+ const name=oNum(t)||'O9000';open_(t);store(name,t);msg=name+' READ: '+t.split('\n').length+' BLOCKS';return true}
+const fileName=()=>oNum($('code').value)||'O9000';
+function download(){try{const u=URL.createObjectURL(new Blob([$('code').value],{type:'application/octet-stream'})),a=document.createElement('a');a.href=u;a.download=fileName()+'.nc';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000);msg='FILE OUTPUT REQUESTED'}catch(e){msg='FILE OUTPUT BLOCKED. USE COPY'}}
+async function share(){const f=new File([$('code').value],fileName()+'.txt',{type:'text/plain'});
+ try{if(!navigator.canShare||!navigator.canShare({files:[f]}))throw 0;await navigator.share({files:[f]});msg='SENT'}catch(e){msg=e&&e.name=='AbortError'?'CANCELLED':'SEND BLOCKED HERE. USE COPY'}show()}
+async function copy(){try{await navigator.clipboard.writeText($('code').value);msg='PROGRAM COPIED'}catch(e){const c=$('code');c.hidden=false;c.select();msg=document.execCommand('copy')?'PROGRAM COPIED':'COPY BLOCKED';c.hidden=true}show()}
+$('ncFile').onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{read(r.result);e.target.value='';show()};r.onerror=()=>{msg='FILE READ ERROR';show()};r.readAsText(f)};
+// ---- soft keys ----
+const needEdit=()=>{if(mode()!='EDIT'){msg='SET MODE TO EDIT';return true}return false};
+function softs(){
+ if(page=='POS')return[['ABS',()=>view='ABS'],['REL',()=>view='REL'],['ALL',()=>view='ALL'],['ORIGIN',()=>rel={...S.p}],null];
+ if(page!='PROG')return[null,null,null,null,null];
+ const cancel=['CAN',()=>{menu='main'}];
+ if(menu=='oprt')return[['O SRH',()=>{const n=oNum(buf);if(n)search(n);else msg='TYPE O NUMBER FIRST'}],['READ',()=>{if(!needEdit())menu='read'}],['PUNCH',()=>menu='punch'],null,['BACK',()=>menu='main']];
+ if(menu=='read')return[['FILE',()=>{menu='main';$('ncFile').click()}],['PASTE',()=>{menu='paste';$('paste').value=''}],null,null,cancel];
+ if(menu=='paste')return[['EXEC',()=>{if(!read($('paste').value))menu='paste'}],null,null,null,cancel];
+ if(menu=='punch')return[['FILE',()=>{download();menu='main'}],['SEND',()=>{share();menu='main'}],['COPY',()=>{copy();menu='main'}],null,cancel];
+ return[['PRGRM',()=>menu='main'],['DIR',()=>{menu='dir';dirAt=0}],null,null,['(OPRT)',()=>menu='oprt']]}
+// ---- editing ----
+function edit(type){
+ const m=mode();if(m!='EDIT'&&m!='MDI'){msg='SET MODE TO EDIT OR MDI';return}
+ const n=m=='EDIT'&&/^O\d{1,4};?$/.test(buf)?oNum(buf):null;
+ if(n&&type=='ins'){if(dir()[n]){msg=n+' ALREADY EXISTS';return}open_(n);store(n,n);buf='';msg=n+' CREATED';return}
+ if(n&&type=='del'){try{const s=JSON.parse(localStorage.getItem(KEY)||'{}');delete s[n];localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}delete mem[n];buf='';msg=SAMPLES[n]?n+' RESTORED TO SAMPLE':n+' DELETED';return}
+ const blocks=buf.split(';').map(b=>b.replace(/([A-Z])/g,' $1').trim()).filter(Boolean);
+ if(type!='del'&&!blocks.length){msg='KEY IN DATA FIRST';return}
+ const a=src();cursor=Math.min(cursor,Math.max(0,a.length-1));
+ if(type=='ins'){const at=a.length?cursor+1:0;a.splice(at,0,...blocks);cursor=at+blocks.length-1}
+ else if(type=='alt')a.splice(cursor,1,...blocks);else a.splice(cursor,1);
+ buf='';msg='';page='PROG';menu='main';
+ if(m=='EDIT'){const text=a.join('\n');$('code').value=text;reset();store(oNum(text)||'O9000',text)}}
+// ---- keypad ----
+const key=(id,html,fn,cls)=>{const b=document.createElement('button');b.type='button';b.innerHTML=html;if(cls)b.className=cls;b.onclick=()=>{fn();show()};$(id).append(b);return b};
+const soft=i=>{const s=softs()[i];msg='';if(s)s[1]()};
+key('softk','◀',()=>{menu='main';msg=''});[0,1,2,3,4].forEach(i=>key('softk','&nbsp;',()=>soft(i)).setAttribute('aria-label','Soft key '+(i+1)));key('softk','▶',()=>{if(page=='PROG')menu=menu=='oprt'?'main':'oprt'});
+'O P|N Q|G R|7 A|8 B|9 C|X U|Y V|Z W|4 [|5 ]|6 SP|M I|S J|T K|1 ,|2 #|3 =|F L|H D|EOB E|- +|0 *|. /'.split('|').forEach(k=>{const[a,b]=k.split(' ');key('adk',a+'<sub>'+b+'</sub>',()=>{let c=shift?b:a;shift=false;buf+=c=='SP'?' ':c=='EOB'?';':c;msg=''})});
+const up=n=>{if(page=='PROG'&&menu=='dir')dirAt=Math.max(0,dirAt-n);else cursor=Math.max(0,cursor-n)};
+const down=n=>{const o=/^O\d{1,4}$/.test(buf)&&oNum(buf);if(o){search(o);return}if(page=='PROG'&&menu=='dir')dirAt+=n;else cursor+=n};
+const fn=(label,f,cls='fn')=>key('fnk',label,()=>{msg='';f()},cls);
+const pages=['POS','PROG','OFS/SET','SYSTEM','MESSAGE','CSTM/GR'].map(p=>fn(p,()=>{page=p;menu='main'}));
+fn('SHIFT',()=>shift=!shift,'');fn('CAN',()=>buf=buf.slice(0,-1),'');fn('INPUT',()=>msg='OFFSETS ARE NOT MODELLED','');
+fn('ALTER',()=>edit('alt'),'');fn('INSERT',()=>edit('ins'),'');fn('DELETE',()=>edit('del'),'');
+fn('PAGE ↑',()=>up(10),'');fn('↑',()=>up(1),'');fn('HELP',()=>msg='EDIT: (OPRT) > READ > PASTE > EXEC','');
+fn('PAGE ↓',()=>down(10),'');fn('↓',()=>down(1),'');fn('RESET',()=>{reset();buf='';mdi=[];ranMdi=false;msg=''},'rs');
+const modes=['EDIT','AUTO','MDI','JOG'].map(m=>key('modk',m,()=>{$('machmode').value=m;$('machmode').dispatchEvent(new Event('change'))}));
+$('modk').append($('spd'));
+$('machmode').addEventListener('change',()=>{msg='';cursor=0;menu='main';show()});
+// ---- MDI cycle start ----
+const run=start;
+start=one=>{
+ if(mode()=='MDI'){if(!mdi.length){msg='NO MDI DATA';page='PROG';return}if(!running){lines=[...mdi];pc=0;queue=[];cur=null;ranMdi=true}single=one?{done:0}:null;running=true}
+ else{if(ranMdi){lines=$('code').value.split('\n');pc=0;queue=[];cur=null;ranMdi=false}run(one)}};
+// ---- screen ----
+const num=v=>v.toFixed(3).padStart(10);
+function show(){
+ if(!S)return;const p=S.p,o=oNum($('code').value)||'O----';let title=page,body='';
+ if(running&&mode()=='AUTO'&&page=='PROG')cursor=Math.max(0,pc-1);
+ if(page=='PROG'&&menu=='dir'){title='PROGRAM DIRECTORY';const d=dir(),names=Object.keys(d).sort();dirAt=Math.min(dirAt,Math.floor((names.length-1)/10)*10);
+  body=names.slice(dirAt,dirAt+10).map(n=>{const c=d[n].split('\n')[0].match(/\((.*?)\)/);return esc(n.slice(0,12).padEnd(7)+(c?c[1].slice(0,26):''))}).join('\n')+'\n\nTYPE O NUMBER, THEN PRESS ↓'}
+ else if(page=='PROG'){title=mode()=='MDI'?'PROGRAM (MDI)':'PROGRAM';const a=src();cursor=Math.min(cursor,Math.max(0,a.length-1));const s=Math.max(0,cursor-5);
+  body=a.slice(s,s+12).map((l,i)=>{const t=esc(l.slice(0,34))+(l?' ;':'');return s+i==cursor?'<span class="cur">'+(t||' ')+'</span>':t}).join('\n')}
+ else if(page=='POS'){title='ACTUAL POSITION';const q={x:p.x-rel.x,y:p.y-rel.y,z:p.z-rel.z},set=(n,v)=>n+'\n'+(mode_()?['X','Z']:['X','Y','Z']).map(k=>'  '+k+num(v[k.toLowerCase()])).join('\n')+'\n';
+  body=(view!='REL'?set('ABSOLUTE',p):'')+(view!='ABS'?set('RELATIVE',q):'')}
+ else if(page=='OFS/SET'){title='OFFSET';body='WORK ZERO (G54)   FIXED\nACTIVE TOOL       T'+S.tool+'\n\nWEAR / GEOMETRY NOT MODELLED'}
+ else if(page=='SYSTEM')body='TRAINING SIMULATOR\nNOT A REAL CONTROL';
+ else if(page=='MESSAGE')body=esc($('info').textContent.slice(0,300).replace(/(.{36})/g,'$1\n'));
+ else{title='GRAPH';body='TOOL PATH IS SHOWN IN THE\n3D MACHINE VIEW'}
+ $('scrTitle').textContent=title;$('scrNum').textContent=o+' N'+String(pc>0&&pc<1e9?pc:0).padStart(5,'0');$('scrBody').innerHTML=body;
+ $('paste').hidden=!(page=='PROG'&&menu=='paste');
+ const alarm_=$('info').textContent.startsWith('ALARM');
+ $('scrKey').textContent=(msg||'>'+buf.slice(-36)+'_')+(shift?' [SHIFT]':'');
+ $('scrStat').textContent=mode().padEnd(8)+'S'+String(Math.round(S.on?S.s:0)).padStart(5)+' T'+String(S.tool).padStart(2,'0')+'  '+(alarm_?'ALM':running?'STRT':'STOP');
+ $('scrSoft').innerHTML=softs().map(s=>'<span>'+(s?s[0]:'')+'</span>').join('');
+ pages.forEach(b=>b.className='fn'+(b.textContent==page?' sel':''));modes.forEach(b=>b.className=b.textContent==mode()?'sel':'')}
+const mode_=()=>$('tl').className=='on';
+setInterval(show,250);show()})();
+</script>
+<script>if("serviceWorker" in navigator && location.protocol !== "file:"){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(err=>console.warn("Offline setup unavailable",err)));}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(()=>{
+const old=$('cv3d');if(!window.THREE){return} // no 3D library: keep the original drawing
+const T=THREE,PI=Math.PI;
+let ren;try{ren=new T.WebGLRenderer({antialias:true})}catch(e){return}
+const el=ren.domElement;el.style.cssText='aspect-ratio:4/3;height:auto;touch-action:none;cursor:grab';
+el.setAttribute('aria-label','3D CNC machine simulation. Drag to rotate, pinch or scroll to zoom.');
+old.after(el);
+ren.setPixelRatio(Math.min(2,devicePixelRatio));ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;
+ren.outputEncoding=T.sRGBEncoding;ren.toneMapping=T.ACESFilmicToneMapping;
+const scene=new T.Scene();scene.background=new T.Color(0x2b3035);
+const cam=new T.PerspectiveCamera(35,4/3,1,3000);
+{const e=new T.Scene();e.background=new T.Color(0x303a42);
+ [[0,300,0,400,10,400,3],[-300,80,100,10,200,300,1.6],[300,60,-100,10,150,300,1],[0,100,320,300,80,10,.8]].forEach(a=>{const m=new T.Mesh(new T.BoxGeometry(a[3],a[4],a[5]),new T.MeshBasicMaterial({color:new T.Color(a[6],a[6],a[6])}));m.position.set(a[0],a[1],a[2]);e.add(m)});
+ scene.environment=new T.PMREMGenerator(ren).fromScene(e,.04).texture}
+scene.add(new T.HemisphereLight(0xcfe4ff,0x20252a,.35));
+const sun=new T.DirectionalLight(0xffffff,.9);sun.position.set(90,220,140);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.bias=-.001;
+Object.assign(sun.shadow.camera,{left:-160,right:160,top:160,bottom:-160});scene.add(sun);
+const lamp=new T.PointLight(0xfff2d0,0,400);lamp.position.set(0,110,60);scene.add(lamp);
+
+const mat=(c,m=.85,r=.35,o={})=>new T.MeshStandardMaterial({color:c,metalness:m,roughness:r,...o});
+const STEEL=mat(0xaab2b8),DARK=mat(0x3a4046,.8,.45),PAINT=mat(0x2a9d8f,.25,.45),BLUE=mat(0xe76f51,.3,.4),GOLD=mat(0xd9a82f,1,.28),BLACK=mat(0x15181b,.6,.5);
+function add(par,geo,m,x=0,y=0,z=0){const o=new T.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;par.add(o);return o}
+const box=(p,w,h,d,m,x,y,z)=>add(p,new T.BoxGeometry(w,h,d),m,x,y,z);
+const cyl=(p,a,b,h,m,x,y,z,n=40)=>add(p,new T.CylinderGeometry(a,b,h,n),m,x,y,z);
+const lathe=new T.Group(),mill=new T.Group();scene.add(lathe,mill);
+const BED=mat(0x55595d,.7,.55),CAST=mat(0xd5d6d2,.25,.5),TRIM=mat(0x2f3438,.45,.5),JAW=mat(0x6e747a,.9,.35),PANEL=mat(0x9ea3a6,.3,.6),BLUED=mat(0x3f454c,.85,.38),CARBIDE=mat(0xc9a646,.9,.3),FLOOR=mat(0x3b3e40,.05,.95);
+box(lathe,420,4,300,FLOOR,-10,-88,0);box(mill,420,4,300,FLOOR,0,-81,0);
+
+// ---------- LATHE (scene x = part Z, spindle axis = x) ----------
+box(lathe,300,16,130,BED,-10,-78,0);box(lathe,300,70,8,PANEL,-10,-35,-80);
+[-30,30].forEach(z=>box(lathe,290,7,12,STEEL,-10,-66,z));
+box(lathe,70,125,110,CAST,-132,-8,0);box(lathe,70.5,8,110.5,TRIM,-132,30,0);
+const spin=new T.Group();lathe.add(spin);
+const axial=(o)=>{o.rotation.z=-PI/2;return o};
+axial(cyl(spin,43,43,16,BLUED,-88,0,0,64));axial(cyl(spin,40,43,3,STEEL,-81,0,0,64));
+for(let i=0;i<3;i++){const g=new T.Group();g.rotation.x=i*2*PI/3;spin.add(g);
+ box(g,11,13,13,JAW,-74,31.6,0);box(g,6,7,13,JAW,-77,41,0);box(g,1,16,4,BLACK,-79.2,33,0);
+ axial(cyl(g,2.5,2.5,2,BLACK,-79,20,0,6))}
+// workpiece: surface of revolution rebuilt from R[]
+const N=406,SEG=72,rings=N+2;
+const wg=new T.BufferGeometry(),wp=new Float32Array(rings*(SEG+1)*3),wc=new Float32Array(wp.length),wi=[];
+for(let i=0;i<rings-1;i++)for(let j=0;j<SEG;j++){const a=i*(SEG+1)+j,b=a+SEG+1;wi.push(a,a+1,b,b,a+1,b+1)}
+wg.setIndex(wi);wg.setAttribute('position',new T.BufferAttribute(wp,3));wg.setAttribute('color',new T.BufferAttribute(wc,3));
+add(spin,wg,mat(0xffffff,.9,.3,{vertexColors:true,side:T.DoubleSide})).frustumCulled=false;
+const RAW=new T.Color(0x77716b),CUT=new T.Color(0xdfe4e8);
+function buildPart(){for(let k=0;k<rings;k++){const i=Math.min(N-1,Math.max(0,k-1)),r=(k==0||k==rings-1)?0:R[i],z=-80+i/5;
+  const c=R[i]<24.95?CUT.set(colOf(ROWN[i]||1)):RAW,f=c===CUT?(i%3?1:.82):1;
+  for(let j=0;j<=SEG;j++){const a=j/SEG*2*PI,n=(k*(SEG+1)+j)*3,s=f*(j%9==0?.93:1);
+   wp[n]=z;wp[n+1]=r*Math.cos(a);wp[n+2]=r*Math.sin(a);wc[n]=c.r*s;wc[n+1]=c.g*s;wc[n+2]=c.b*s}}
+ wg.attributes.position.needsUpdate=wg.attributes.color.needsUpdate=true;wg.computeVertexNormals()}
+// indexing turret with 6 coloured tools (active tip at group origin)
+const lt=new T.Group();lathe.add(lt);
+const d=new T.Shape();d.moveTo(0,0);d.lineTo(9,3);d.lineTo(12,12);d.lineTo(3,9);d.closePath();
+const drum=new T.Group();drum.position.set(14,0,62);lt.add(drum);
+const hub=cyl(drum,25,25,28,BLUED,0,0,0,6);hub.rotation.z=PI/2;
+const cap=cyl(drum,9,9,32,STEEL,0,0,0);cap.rotation.z=PI/2;
+for(let i=0;i<6;i++){const g=new T.Group();g.rotation.x=i*PI/3;drum.add(g);const c=mat(0x4a5056,.85,.4);
+ const ins=add(g,new T.ExtrudeGeometry(d,{depth:4,bevelEnabled:false}),CARBIDE);ins.position.set(-14,0,-62);ins.rotation.x=PI/2;
+ cyl(g,1.6,1.6,1,BLACK,-8,.5,-56,6);box(g,13,11,40,c,-4,-5.6,-35)}
+box(lt,48,14,44,TRIM,16,-32,68);box(lt,60,20,50,CAST,18,-49,72);
+
+// ---------- VMC (scene x = X, y = height, z = -Y) ----------
+box(mill,190,14,130,mat(0x60656a,.8,.5),0,-34,0);
+for(let z=-48;z<=48;z+=24)box(mill,190.5,3,4,BLACK,0,-27.9,z);
+[-47,47].forEach(z=>{box(mill,70,17,13,BLUED,0,-18.5,z);box(mill,70,6,13,STEEL,0,-13,z*.99)});
+box(mill,260,170,8,PANEL,0,30,-110);box(mill,260,8,210,BED,0,-75,0);
+const COLS=202,ROWS=162,sg=new T.BufferGeometry(),sp=new Float32Array(COLS*ROWS*3),sc=new Float32Array(sp.length),si=[];
+for(let j=0;j<ROWS-1;j++)for(let i=0;i<COLS-1;i++){const a=j*COLS+i,b=a+COLS;si.push(a,a+1,b,b,a+1,b+1)}
+sg.setIndex(si);sg.setAttribute('position',new T.BufferAttribute(sp,3));sg.setAttribute('color',new T.BufferAttribute(sc,3));
+add(mill,sg,mat(0xffffff,.8,.38,{vertexColors:true,flatShading:true,side:T.DoubleSide})).frustumCulled=false;
+const MRAW=new T.Color(0x9a9ea1),MCUT=new T.Color();
+function buildStock(){for(let j=0;j<ROWS;j++)for(let i=0;i<COLS;i++){const ci=Math.min(199,Math.max(0,i-1)),cj=Math.min(159,Math.max(0,j-1)),edge=i==0||j==0||i==COLS-1||j==ROWS-1;
+  const x=i==0?0:i==COLS-1?100:ci/2+.25,y=j==0?0:j==ROWS-1?80:cj/2+.25,h=H[cj*200+ci],depth=edge?20:Math.min(20,h),n=(j*COLS+i)*3;
+  sp[n]=x-50;sp[n+1]=-depth;sp[n+2]=40-y;const c=h>0&&!edge?MCUT.set(colOf(OWN[cj*200+ci]||1)):MRAW,f=h>0&&!edge?Math.max(.3,1.05-h*.06)*((ci+cj)%5==0?.85:1):1;sc[n]=c.r*f;sc[n+1]=c.g*f;sc[n+2]=c.b*f}
+ sg.attributes.position.needsUpdate=sg.attributes.color.needsUpdate=true}
+const head=new T.Group();mill.add(head);
+const rot=new T.Group();head.add(rot);
+function fluted(rad,len,tip){const g=new T.CylinderGeometry(rad,rad,len,48,40),a=g.attributes.position;
+ for(let i=0;i<a.count;i++){const x=a.getX(i),y=a.getY(i),z=a.getZ(i),r=Math.hypot(x,z);if(r<.1)continue;
+  const k=.72+.28*Math.pow(Math.abs(Math.cos(Math.atan2(z,x)*(tip?1:2)+y*.28)),.4);a.setX(i,x*k);a.setZ(i,z*k)}
+ g.computeVertexNormals();return g}
+const em=new T.Group(),dr=new T.Group(),fm=new T.Group(),tp=new T.Group();rot.add(em,dr,fm,tp);
+cyl(fm,20,20,9,STEEL,0,7,0);cyl(fm,7,7,16,DARK,0,19,0);for(let i=0;i<6;i++){const a=i*PI/3,b=box(fm,6,5,3,GOLD,17*Math.cos(a),2.5,17*Math.sin(a));b.rotation.y=-a}
+cyl(tp,2.6,2.6,30,STEEL,0,15,0);for(let i=0;i<12;i++){const r=add(tp,new T.TorusGeometry(2.7,.45,6,20),DARK,0,1+i*1.1,0);r.rotation.x=PI/2}
+const band=mat(0x3a3f44,.8,.4),tm=mat(0xb4bac0,.95,.28,{flatShading:true});cyl(rot,11,11,5,band,0,45,0);
+const mag=new T.Group();mag.position.set(-125,112,-10);mill.add(mag);const disc=new T.Group();mag.add(disc);
+const dk=cyl(disc,36,36,6,BLUED,0,0,0);dk.rotation.x=PI/2;
+for(let i=0;i<6;i++){const a=i*PI/3,m=mat(0x8b9096,.9,.3),x=30*Math.sin(a),y=-30*Math.cos(a);const h=cyl(disc,7,7,14,m,x,y,9);h.rotation.x=PI/2;const tip=cyl(disc,2.5,2.5,14,STEEL,x,y,22);tip.rotation.x=PI/2}
+const tag=document.createElement('div');tag.style.cssText='display:none;font-weight:800;text-align:center;padding:8px;border-radius:8px;color:#101820;margin-top:6px';el.after(tag);
+function showTool(t){em.visible=t.type=='end';dr.visible=t.type=='drill';fm.visible=t.type=='face';tp.visible=t.type=='tap';
+ const k=t.d/{end:10,drill:8,face:40,tap:6}[t.type];({end:em,drill:dr,face:fm,tap:tp})[t.type].scale.set(k,1,k)}
+add(em,fluted(5,26),mat(0xc9ced4,1,.22,{flatShading:true}),0,13,0);
+add(dr,fluted(4,30,1),mat(0x8d8a84,1,.3,{flatShading:true}),0,17.4,0);cyl(dr,4,0,2.4,STEEL,0,1.2,0);
+for(const g of [em,dr,fm])g.children[0].material=tm;
+cyl(rot,5,5,10,STEEL,0,31,0);cyl(rot,10,9,9,DARK,0,39,0,6);cyl(rot,16,9,20,STEEL,0,53,0);cyl(rot,18,18,6,BLACK,0,66,0);
+box(rot,5,6,37,BLACK,0,66,0);
+cyl(head,24,22,26,STEEL,0,82,0);box(head,62,70,62,mat(0xd5d6d2,.25,.5,{transparent:true,opacity:.3,depthWrite:false}),0,130,-4).castShadow=false;box(head,0,0,0,PAINT,0,130,-4);box(head,62.5,8,62.5,TRIM,0,112,-4);
+const noz=cyl(head,2,2.6,30,GOLD,26,62,8,10);noz.rotation.z=-.7;
+
+// ---------- chips and coolant ----------
+function pool(n,geo,m){const a=[];for(let i=0;i<n;i++){const o=new T.Mesh(geo,m);o.visible=false;o.v=new T.Vector3();scene.add(o);a.push(o)}a.i=0;return a}
+const chips=pool(400,new T.TorusGeometry(2.4,.6,4,10,PI*1.4),mat(0xc4c9d0,1,.3));
+const drops=pool(220,new T.SphereGeometry(.6,5,4),mat(0x9fd8e8,.1,.1,{transparent:true,opacity:.65}));
+function emit(a,x,y,z,vx,vy,vz){const o=a[a.i++%a.length];o.visible=true;o.position.set(x,y,z);o.v.set(vx,vy,vz);o.rotation.set(Math.random()*6,Math.random()*6,0)}
+const rnd=s=>(Math.random()-.5)*s;
+function step(a,dt,floor,keep){for(const o of a){if(!o.visible)continue;
+  if(o.position.y>floor){o.v.y-=260*dt;o.position.addScaledVector(o.v,dt);o.rotation.x+=9*dt;o.rotation.y+=6*dt}
+  else if(!keep)o.visible=false;else{o.position.y=floor;if(conveyor)o.position.x+=25*dt;if(airBlast||Math.abs(o.position.x)>140)o.visible=false}}}
+
+// ---------- camera ----------
+let yaw=.55,pit=.42,dist=330,close=false,pts=new Map(),pinch=0;const tgt=new T.Vector3();
+el.onpointerdown=e=>{el.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);pinch=0};
+el.onpointerup=el.onpointercancel=e=>{pts.delete(e.pointerId);pinch=0};
+el.onpointermove=e=>{const o=pts.get(e.pointerId);if(!o)return;pts.set(e.pointerId,[e.clientX,e.clientY]);
+ if(pts.size==1){yaw-=(e.clientX-o[0])*.008;pit=Math.max(.02,Math.min(1.45,pit+(e.clientY-o[1])*.006))}
+ else{const[a,b]=[...pts.values()],q=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)dist=Math.max(70,Math.min(700,dist*pinch/q));pinch=q}};
+el.onwheel=e=>{e.preventDefault();dist=Math.max(70,Math.min(700,dist*(1+Math.sign(e.deltaY)*.1)))};
+const bar=document.createElement('div');bar.className='row';el.after(bar);
+[['Close-up of cut',b=>{close=!close;dist=close?130:mode==='l'?330:270;b.className=close?'on':''}],['Reset view',()=>{yaw=.55;pit=mode==='l'?.42:.85;dist=close?130:mode==='l'?330:270}]].forEach(([t,f])=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>f(b);bar.append(b)});
+
+let prevR,prevH,sumR=0,sumH=0,prevMode,t0=performance.now(),w0=0;
+function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,(t-t0)/1000);t0=t;
+ const l=mode==='l',p=S.p,w=el.clientWidth;if(!w)return;
+ if(w!==w0){w0=w;ren.setSize(w,w*.75,false)}
+ lathe.visible=l;mill.visible=!l;
+ if(mode!==prevMode){prevMode=mode;pit=mode==='l'?.42:.85;dist=close?130:mode==='l'?330:270;[...chips,...drops].forEach(o=>o.visible=false)}
+ let cutting=false,s=0;const data=l?R:H;for(let i=0;i<data.length;i++)s+=data[i];
+ if(l&&(R!==prevR||s!==sumR)){cutting=R===prevR&&s<sumR;prevR=R;sumR=s;buildPart()}
+ if(!l&&(H!==prevH||s!==sumH)){cutting=H===prevH&&s>sumH;prevH=H;sumH=s;buildStock()}
+ const dir=S.on===4?-1:1,speed=S.on&&machinePowered?dir*14:0;
+ let tip;
+ const now=performance.now(),a=TC&&now<TC.end?(now-TC.start)/(TC.end-TC.start):1;
+ const k=a>=1?0:a<.35?a/.35:a>.65?(1-a)/.35:1,e=k*k*(3-2*k),u=a<.35?0:a>.65?1:(a-.35)/.3;
+ const station=a<1?TC.from+(TC.to-TC.from)*u:S.tool;
+ tag.style.display=a<1?'block':'none';if(a<1){tag.textContent=TC.from===TC.to?'Loading tool T'+TC.to:'Tool change: T'+TC.from+' → T'+TC.to;tag.style.background='#e0a84a'}
+ if(l){spin.rotation.x+=speed*dt;tip=new T.Vector3(p.z,0,Math.max(-1,p.x/2));lt.position.set(tip.x,tip.y+20*e,tip.z+50*e);drum.rotation.x=-(station-1)*PI/3}
+ else{rot.rotation.y-=speed*dt;tip=new T.Vector3(p.x-50,p.z,40-p.y);head.position.copy(tip);{const n=a<.5&&TC?TC.from:S.tool;
+  showTool(toolOf(n));tm.color.set({end:0xb4bac0,drill:0xc9a646,face:0x7d8389,tap:0x55585c}[toolOf(n).type]);chips[0].material.color.set(colOf(S.tool));
+  // out to the magazine, index, then back into the spindle
+  rot.position.set((-125-tip.x)*e,(62-tip.y)*e,(12-tip.z)*e);
+  disc.rotation.z=-(station-1)*PI/3}}
+ if(cutting)for(let k=0;k<7;k++)l?emit(chips,tip.x+rnd(2),tip.y+1,tip.z+1,20+rnd(30),40+rnd(40),25+rnd(30)):emit(chips,tip.x+rnd(8),Math.max(tip.y,0)+1,tip.z+rnd(8),rnd(110),50+rnd(60),rnd(110));
+ if(S.cool&&machinePowered)for(let k=0;k<4;k++){const from=l?new T.Vector3(tip.x+8,45,tip.z+18):new T.Vector3(tip.x+30,tip.y+55,tip.z+8),v=tip.clone().sub(from).multiplyScalar(3.2);v.y+=38;emit(drops,from.x,from.y,from.z,v.x+rnd(12),v.y+rnd(12),v.z+rnd(12))}
+ step(chips,dt,l?-69:-70,true);step(drops,dt,l?-69:-70,false);
+ lamp.intensity=workLight?1.4:0;
+ const tc=a<1;
+ tgt.lerp(tc?(l?new T.Vector3(tip.x+14,10,tip.z+60):new T.Vector3(-60,115,0)):close?tip:new T.Vector3(l?-45:0,l?-5:25,0),Math.min(1,dt*6));
+ const D=tc?(l?240:380):dist,P=tc?.25:pit;cam.position.set(tgt.x+D*Math.sin(yaw)*Math.cos(P),tgt.y+D*Math.sin(P),tgt.z+D*Math.cos(yaw)*Math.cos(P));cam.lookAt(tgt);
+ ren.render(scene,cam)}
+requestAnimationFrame(loop);
+old.style.display='none';
+draw3D=()=>{$('view3dMode').textContent=(mode==='l'?'CNC lathe':'VMC mill')+' · drag to rotate, pinch to zoom'};draw3D();
+})();
+</script>
+<script>{const go=start;start=one=>{if(!running&&$('machmode').value!=='MDI')autoMachine();go(one)}}</script>
 </body></html>
